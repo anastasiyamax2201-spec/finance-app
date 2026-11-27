@@ -191,7 +191,6 @@ h2{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:26px 4px 10px}
 </head>
 <body>
 <div id="app">
-  <div id="demo" class="demo" hidden><span>Тестовый режим: здесь примеры расходов, данные хранятся только в этом браузере.</span><button id="demoClear">Очистить</button></div>
 
   <section id="v-list" class="view">
     <h1>Расходы</h1>
@@ -488,8 +487,7 @@ function renderCats(){
   $('kList').innerHTML=S.cats.map(c=>{const n=cnt[c.id]||0;return `<button class="lrow" data-ec="${esc(c.id)}">${ic(c)}<span class="tx"><b>${esc(c.n)}</b><small>${n?n+' '+plural(n,['расход','расхода','расходов']):'Пока без расходов'}</small></span>${chev}</button>`}).join('')
     +`<button class="lrow addr" id="newCat"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="tx"><b>Новая категория</b></span></button>`;
   $('curSeg').innerHTML=CURS.map(c=>`<button data-cur="${c}" class="${c===S.cur?'on':''}">${c}</button>`).join('');
-  $('storeNote').textContent=inTG?(cloudOK?'Данные хранятся в облаке Telegram и привязаны к вашему аккаунту. У каждого пользователя свои расходы, их никто другой не видит.':'Данные хранятся на этом устройстве. Обновите Telegram, чтобы включить синхронизацию.'):'Сейчас это тестовая версия в браузере: данные хранятся только здесь. В Telegram у каждого будут свои данные в облаке.';
-  $('demo').hidden=!S.demo;
+  $('storeNote').textContent=inTG?(cloudOK?'Данные хранятся в облаке Telegram и привязаны к вашему аккаунту. У каждого пользователя свои расходы, их никто другой не видит.':'Данные хранятся на этом устройстве. Обновите Telegram, чтобы включить синхронизацию.'):'Данные хранятся только в этом браузере. В Telegram у каждого свои данные в облаке.';
   $('eCur').textContent=S.cur;
 }
 
@@ -591,7 +589,6 @@ $('cB').onchange=ev=>{CM.b=+ev.target.value;renderCmp()};
 $('kList').onclick=ev=>{const b=ev.target.closest('[data-ec]');if(b)openCat(b.dataset.ec);else if(ev.target.closest('#newCat'))openCat(null)};
 $('curSeg').onclick=ev=>{const b=ev.target.closest('[data-cur]');if(b){S.cur=b.dataset.cur;save();render();haptic()}};
 $('wipe').onclick=()=>ask('Удалить все расходы?','Категории останутся. Это действие нельзя отменить.','Удалить',()=>{S.ex=[];S.demo=false;save();render();toast('Все расходы удалены')});
-$('demoClear').onclick=()=>{S.ex=[];S.demo=false;LM=0;save();render();toast('Примеры удалены')};
 $('scrim').onclick=closeSheet;
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=closeSheet;
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if($('modal').classList.contains('on'))$('modal').classList.remove('on');else closeSheet()}else if(ev.key==='Enter'){const r=ev.target.closest&&ev.target.closest('.row[data-id]');if(r)openExp(r.dataset.id)}});
@@ -641,7 +638,8 @@ async function boot(){
   if(cloudOK){try{raw=await cloudLoad()}catch(e){}}
   if(!raw)raw=lsGet(LS);
   let ok=false;if(raw){try{unpack(JSON.parse(raw));ok=S.cats.length>0||S.ex.length>0}catch(e){}}
-  if(!ok){S.cats=DEF.map(a=>({id:a[0],n:a[1],e:a[2],c:a[3]}));S.ex=[];if(!inTG){seed();S.demo=true}save()}
+  if(!ok){S.cats=DEF.map(a=>({id:a[0],n:a[1],e:a[2],c:a[3]}));S.ex=[];save()}
+  if(S.demo){S.ex=[];S.demo=false;save()}
   const t=lsGet('finapp.tab');setTab(['list','stats','cmp','cats'].includes(t)?t:'list');
   render();
 }
