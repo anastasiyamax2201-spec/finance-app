@@ -63,6 +63,8 @@ h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:-.02em}
 .open #sheet{transform:translateY(calc(var(--kb) * -1));visibility:visible}
 [data-theme=dark] #sheet .group{background:#2c2c2e}
 .shead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 16px 4px}
+.kb #sheet{padding-bottom:16px;max-height:calc(100% - 8px)}
+.kb .shead{position:sticky;top:-16px;z-index:2;margin-top:-16px;padding-top:16px;padding-bottom:12px;background:inherit}
 h2{font-size:20px;line-height:25px;font-weight:600}
 .ok{padding:11px 18px;border-radius:22px;background:var(--acc);color:#fff;font-weight:600}
 .field{display:block;width:100%;padding:16px;resize:none}
@@ -347,7 +349,10 @@ const vv = window.visualViewport; let full = 0, wide = 0;
 function fit() {
   if (!vv) return; if (wide !== innerWidth) { wide = innerWidth; full = 0; } full = Math.max(full, vv.height);
   const f = document.activeElement, on = !!f && /^(INPUT|TEXTAREA)$/.test(f.tagName) && full - vv.height > 120 && vv.scale < 1.05;
-  document.documentElement.style.setProperty('--kb', (on ? Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) : 0) + 'px'); app.classList.toggle('kb', on);
+  /* экран целиком занимает видимую область над клавиатурой, даже если система сама его сдвинула */
+  app.style.top = on ? vv.offsetTop + 'px' : ''; app.style.height = on ? vv.height + 'px' : ''; app.style.bottom = on ? 'auto' : '';
+  const was = app.classList.contains('kb'); app.classList.toggle('kb', on); app.scrollTop = 0;
+  if (was && !on) window.scrollTo(0, 0);
 }
 if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
 document.addEventListener('focusin', fit); document.addEventListener('focusout', () => setTimeout(fit, 50));

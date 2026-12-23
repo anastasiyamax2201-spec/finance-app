@@ -418,6 +418,8 @@ input::placeholder,textarea::placeholder{color:var(--sub);opacity:1}
 #app.sheet #dim{opacity:1;visibility:visible}
 #app.sheet #sheet{transform:translateY(calc(var(--kb) * -1));visibility:visible}
 #app.kb #sheet{padding-bottom:16px}
+#app.kb #sheet{max-height:calc(100% - 8px)}
+#app.kb .shead{position:sticky;top:-16px;z-index:2;margin-top:-16px;padding-top:16px;padding-bottom:12px;background:inherit}
 #sheet .group{background:var(--card)}
 :host([data-theme=dark]) #sheet .group{background:#2C2C2E}
 .shead{display:flex;align-items:center;justify-content:space-between;padding:0 16px 16px 20px;min-height:44px}
@@ -853,8 +855,11 @@ function fit() {
   full = Math.max(full, vv.height);
   const f = root.activeElement, typing = !!f && /^(INPUT|TEXTAREA)$/.test(f.tagName) && f.type !== 'date';
   const on = typing && full - vv.height > 120 && vv.scale < 1.05;
-  host.style.setProperty('--kb', (on ? Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) : 0) + 'px');
-  app.classList.toggle('kb', on); syncBack();
+  /* экран целиком занимает видимую область над клавиатурой, даже если система сама его сдвинула */
+  host.style.top = on ? vv.offsetTop + 'px' : ''; host.style.height = on ? vv.height + 'px' : ''; host.style.bottom = on ? 'auto' : '';
+  const was = app.classList.contains('kb');
+  app.classList.toggle('kb', on); app.scrollTop = 0; syncBack();
+  if (was && !on) window.scrollTo(0, 0);
 }
 if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
 root.addEventListener('focusin', fit); root.addEventListener('focusout', () => setTimeout(fit, 50));
